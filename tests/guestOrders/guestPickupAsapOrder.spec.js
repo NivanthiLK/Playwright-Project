@@ -1,0 +1,51 @@
+import { test } from '@playwright/test';
+import { orderDetails } from '../../test-data/orderDetails';
+import { LoginPageClass } from "../../pages/loginPage";
+import { SaleTypeSelectionPageClass } from "../../pages/common/saleTypeSelectionPage";
+import { StoreSelectionPageClass } from "../../pages/common/storeSelectionPage";
+import { MainMenuPageClass } from "../../pages/menu/mainMenuPage";
+import { ChoicesetOptionsPageClass } from '../../pages/menu/choicesetOptionsPage';
+import { CartPageClass } from '../../pages/menu/cartPage';
+import { JoinLoyaltyProgramPageClass } from '../../pages/joinLoyaltyProgramPage';
+import { CheckoutPageClass } from '../../pages/checkoutPage';
+import { OrderConfirmationPageClass } from '../../pages/order/orderConfirmationPage';
+import { OrderDetailsPageClass } from '../../pages/order/orderDetailsPage';
+
+test('Place a pickup order as a guest', async({page}) => {
+    const loginPage = new LoginPageClass(page);
+    const saleTypeSelectionPage = new SaleTypeSelectionPageClass(page);
+    const storeSelectionPage = new StoreSelectionPageClass(page);
+    const mainMenuPage = new MainMenuPageClass(page);
+    const choicesetOptionsPage = new ChoicesetOptionsPageClass(page);
+    const cartPage =new CartPageClass(page);
+    const joinLoyaltyProgramPage = new JoinLoyaltyProgramPageClass(page);
+    const checkoutPage = new CheckoutPageClass(page);
+    const orderConfirmationPage = new OrderConfirmationPageClass(page);
+    const orderDetailsPage = new OrderDetailsPageClass(page);
+
+   await loginPage.goto();
+   await loginPage.selectContinueAsGuest();
+   await saleTypeSelectionPage.selectPickupSaleType();
+   await storeSelectionPage.selectStore(orderDetails.storeInformation.cremorneStore);
+   await mainMenuPage.confirmSaleTypePopUp();
+   await mainMenuPage.selectMainItem(orderDetails.menutItems.standardItemCoffee);
+   await choicesetOptionsPage.selectCompositeVariety(orderDetails.menutItems.size);
+   await choicesetOptionsPage.selectCompositeVariety(orderDetails.menutItems.cofeechoiceset);
+   await choicesetOptionsPage.increaseQuantity();
+   await choicesetOptionsPage.clickOnAddToCart();
+   await mainMenuPage.clickOnViewCart();
+   await cartPage.clickOnCheckout(orderDetails.orderType.guestOrder);
+   await joinLoyaltyProgramPage.checkoutContinueAsGuest();
+   await checkoutPage.enterFirstName(orderDetails.guestDetails.firstName);
+   await checkoutPage.enterFamilyName(orderDetails.guestDetails.lastName);
+   await checkoutPage.enterMobileNumber(orderDetails.guestDetails.mobile);
+   await checkoutPage.enterEmail(orderDetails.guestDetails.email);
+   await checkoutPage.clickCreditCardButton();
+   await checkoutPage.enterCreditCardNumber(orderDetails.creditCardDetails.creditCardNumber);
+   await checkoutPage.enterExpiryDate(orderDetails.creditCardDetails.expiryDate);
+   await checkoutPage.enterCVC(orderDetails.creditCardDetails.cvc);
+   await checkoutPage.clickPlaceOrderButton();
+   await orderConfirmationPage.clickOnViewOrderDetailsButton();
+   await orderDetailsPage.verifyOrderDetails(orderDetails.saleTypes.pickupSale,
+        orderDetails.storeInformation.cremorneStore,orderDetails.menutItems.standardItemCoffee); 
+});
